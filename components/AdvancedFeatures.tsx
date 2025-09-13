@@ -11,14 +11,18 @@ export default function AdvancedFeatures({ onFilterApply, onBatchMode }: Advance
   const [activeFilter, setActiveFilter] = useState('')
 
   const filters = [
-    { id: 'none', name: 'Original', icon: '🔄' },
-    { id: 'grayscale', name: 'Grayscale', icon: '⚫' },
-    { id: 'sepia', name: 'Sepia', icon: '🟫' },
-    { id: 'vintage', name: 'Vintage', icon: '📸' },
-    { id: 'blur', name: 'Blur', icon: '🌫️' },
-    { id: 'sharpen', name: 'Sharpen', icon: '🔪' },
-    { id: 'invert', name: 'Invert', icon: '🔄' },
-    { id: 'bright', name: 'Brighten', icon: '☀️' }
+    { id: 'none', name: '原图', icon: '🔄' },
+    { id: 'grayscale', name: '黑白', icon: '⚫' },
+    { id: 'sepia', name: '怀旧', icon: '🟫' },
+    { id: 'vintage', name: '复古', icon: '📸' },
+    { id: 'bright', name: '增亮', icon: '☀️' },
+    { id: 'dark', name: '变暗', icon: '🌙' },
+    { id: 'warm', name: '暖色', icon: '🔥' },
+    { id: 'cool', name: '冷色', icon: '❄️' },
+    { id: 'invert', name: '反色', icon: '🔄' },
+    { id: 'blur', name: '模糊', icon: '🌫️' },
+    { id: 'sharpen', name: '锐化', icon: '🔪' },
+    { id: 'contrast', name: '对比', icon: '📊' }
   ]
 
   const handleFilterClick = (filter: string) => {
@@ -27,59 +31,53 @@ export default function AdvancedFeatures({ onFilterApply, onBatchMode }: Advance
   }
 
   return (
-    <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl shadow-xl p-6 mt-6">
-      <h3 className="text-xl font-semibold mb-4 text-gray-800 dark:text-gray-200">
-        Advanced Features ✨
-      </h3>
-      
-      <div className="space-y-6">
-        <div>
-          <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-            Quick Filters
-          </h4>
-          <div className="grid grid-cols-2 gap-2">
-            {filters.map((filter) => (
-              <button
-                key={filter.id}
-                onClick={() => handleFilterClick(filter.id)}
-                className={`p-3 rounded-lg text-sm font-medium transition-all duration-200 transform hover:scale-105 ${
-                  activeFilter === filter.id
-                    ? 'bg-gradient-to-r from-violet-500 to-cyan-500 text-white shadow-lg'
-                    : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
-                }`}
-              >
-                <div className="flex items-center justify-center space-x-2">
-                  <span className="text-lg">{filter.icon}</span>
-                  <span>{filter.name}</span>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
+    <div className="space-y-3">
+      {/* 滤镜选择 */}
+      <div>
+        <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+          滤镜效果
+        </h4>
+        <select
+          value={activeFilter}
+          onChange={(e) => handleFilterClick(e.target.value)}
+          className="w-full p-2 text-sm border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+        >
+          {filters.map((filter) => (
+            <option key={filter.id} value={filter.id}>
+              {filter.icon} {filter.name}
+            </option>
+          ))}
+        </select>
+      </div>
 
-        <div className="border-t border-gray-200 dark:border-gray-600 pt-4">
-          <button
-            onClick={onBatchMode}
-            className="w-full p-3 bg-gradient-to-r from-orange-500 to-pink-500 text-white font-medium rounded-lg hover:from-orange-600 hover:to-pink-600 transition-all duration-200 transform hover:scale-[1.02] active:scale-[0.98]"
-          >
-            <div className="flex items-center justify-center space-x-2">
-              <span className="text-lg">⚡</span>
-              <span>Batch Processing Mode</span>
-            </div>
-          </button>
+      {/* 常用滤镜快捷按钮 */}
+      <div>
+        <div className="grid grid-cols-4 gap-1">
+          {filters.slice(0, 8).map((filter) => (
+            <button
+              key={filter.id}
+              onClick={() => handleFilterClick(filter.id)}
+              className={`p-1 rounded text-xs transition-all ${
+                activeFilter === filter.id
+                  ? 'bg-violet-500 text-white scale-105'
+                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+              }`}
+              title={filter.name}
+            >
+              <div className="flex flex-col items-center">
+                <span className="text-sm">{filter.icon}</span>
+                <span className="text-xs leading-none">{filter.name}</span>
+              </div>
+            </button>
+          ))}
         </div>
+      </div>
 
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-lg p-4">
-          <h4 className="text-sm font-semibold text-blue-800 dark:text-blue-200 mb-2">
-            💡 Pro Tips
-          </h4>
-          <ul className="text-xs text-blue-700 dark:text-blue-300 space-y-1">
-            <li>• Use WebP format for best compression</li>
-            <li>• Keep quality above 70% for photos</li>
-            <li>• PNG is best for graphics with transparency</li>
-            <li>• Batch mode allows processing multiple images</li>
-          </ul>
-        </div>
+      {/* 使用提示 */}
+      <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-2">
+        <p className="text-xs text-blue-700 dark:text-blue-300">
+          💡 选择滤镜后点击"立即处理"查看效果
+        </p>
       </div>
     </div>
   )
