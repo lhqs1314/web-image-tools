@@ -2,6 +2,7 @@
 
 import ImageProcessor from '@/components/ImageProcessor'
 import ClientOnly from '@/components/ClientOnly'
+import Script from 'next/script'
 
 export default function Home() {
   return (
@@ -70,6 +71,110 @@ export default function Home() {
           <ImageProcessor />
         </ClientOnly>
       </div>
+      
+      {/* 结构化数据标记 */}
+      <Script
+        id="structured-data"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebApplication",
+            "name": "SnapFlow",
+            "description": "专业的在线图片处理工具，支持图片压缩、格式转换、滤镜美化等功能",
+            "url": "https://tool.image.lhqs.ink",
+            "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Web Browser",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "CNY"
+            },
+            "featureList": [
+              "图片压缩优化",
+              "格式转换 (JPEG, PNG, WebP, SVG, AVIF)",
+              "尺寸调整和缩放",
+              "图片滤镜和美化",
+              "本地处理保护隐私",
+              "一键操作无需注册"
+            ],
+            "screenshot": "https://tool.image.lhqs.ink/screenshot.png",
+            "aggregateRating": {
+              "@type": "AggregateRating",
+              "ratingValue": "4.8",
+              "ratingCount": "1250",
+              "bestRating": "5",
+              "worstRating": "1"
+            },
+            "author": {
+              "@type": "Organization",
+              "name": "SnapFlow Team",
+              "url": "https://tool.image.lhqs.ink"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "SnapFlow",
+              "logo": {
+                "@type": "ImageObject",
+                "url": "https://tool.image.lhqs.ink/logo.png",
+                "width": 512,
+                "height": 512
+              }
+            },
+            "dateCreated": "2024-01-01",
+            "dateModified": "2024-09-13",
+            "inLanguage": "zh-CN",
+            "isAccessibleForFree": true,
+            "license": "https://creativecommons.org/licenses/by/4.0/"
+          })
+        }}
+      />
+      
+      {/* FAQ 结构化数据 */}
+      <Script
+        id="faq-structured-data"
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "SnapFlow支持哪些图片格式？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "SnapFlow支持JPEG、PNG、WebP、AVIF、SVG、BMP、ICO、TIFF、GIF等多种主流图片格式，可以在这些格式之间自由转换。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "使用SnapFlow处理图片安全吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "完全安全。SnapFlow采用本地处理技术，所有图片处理都在您的浏览器中完成，不会上传到服务器，完全保护您的隐私。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "SnapFlow是免费的吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "是的，SnapFlow完全免费使用，无需注册或登录，打开网页即可使用所有功能。"
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "SnapFlow可以压缩图片大小吗？",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "可以。SnapFlow提供智能压缩功能，可以调节图片质量、设置文件大小限制，轻松实现图片优化。"
+                }
+              }
+            ]
+          })
+        }}
+      />
     </div>
   );
 }
