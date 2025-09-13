@@ -59,7 +59,7 @@ export default function ImageProcessor() {
   return (
     <div className="h-full flex flex-col">
       {/* 固定高度容器，避免滚动 */}
-      <div className="flex-1 flex overflow-hidden p-4 gap-4">
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden p-2 sm:p-4 gap-2 sm:gap-4">
         {!originalImage ? (
           /* 上传状态：居中显示上传区域 */
           <div className="flex-1 flex items-center justify-center p-8">
@@ -79,7 +79,7 @@ export default function ImageProcessor() {
           /* 处理状态：左右分栏布局 */
           <>
             {/* 左侧：图片预览区域 - 卡片风格 */}
-            <div className="flex-1 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 flex flex-col overflow-hidden">
+            <div className="flex-1 min-h-0 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 flex flex-col overflow-hidden">
               <div className="p-5 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 flex items-center justify-between">
                 <div>
                   <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center">
@@ -240,7 +240,7 @@ export default function ImageProcessor() {
             </div>
 
             {/* 右侧：控制面板 - 卡片风格 */}
-            <div className="w-96 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 flex flex-col overflow-hidden">
+            <div className="w-full lg:w-96 lg:min-w-96 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 flex flex-col overflow-hidden">
               <div className="p-5 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-violet-50 to-cyan-50 dark:from-violet-900/20 dark:to-cyan-900/20">
                 <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center">
                   <span className="mr-2">⚙️</span>
