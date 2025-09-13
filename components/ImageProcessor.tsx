@@ -79,113 +79,160 @@ export default function ImageProcessor() {
           /* 处理状态：左右分栏布局 */
           <>
             {/* 左侧：图片预览区域 */}
-            <div className="flex-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border-r border-gray-200 dark:border-gray-700 flex flex-col">
-              <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
-                  图片预览
-                </h3>
+            <div className="flex-1 bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm flex flex-col">
+              <div className="p-5 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 flex items-center justify-between">
+                <div>
+                  <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center">
+                    <span className="mr-2">🖼️</span>
+                    图片预览
+                  </h3>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">实时对比效果</p>
+                </div>
                 <button
                   onClick={() => {
                     setOriginalImage(null)
                     setProcessedImage(null)
                   }}
-                  className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 px-3 py-1 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 px-4 py-2 rounded-lg hover:bg-white dark:hover:bg-gray-600 border border-gray-300 dark:border-gray-600 transition-all"
                 >
-                  重新选择
+                  🔄 重新选择
                 </button>
               </div>
               
               <div className="flex-1 overflow-y-auto">
                 {!processedImage && !isProcessing ? (
                   /* 只显示原图 */
-                  <div className="p-6">
-                    <div className="text-center">
-                      <img
-                        src={originalImage.dataUrl}
-                        alt="原图"
-                        className="max-w-full h-auto rounded-lg shadow-lg mx-auto"
-                        style={{ maxHeight: '70vh' }}
-                      />
-                      <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-                        <p>{originalImage.width} × {originalImage.height}px</p>
-                        <p>{formatFileSize(originalImage.size)}</p>
-                        <p>{originalImage.format.toUpperCase()}</p>
+                  <div className="p-6 flex flex-col items-center justify-center min-h-0 flex-1">
+                    <div className="w-full max-w-4xl">
+                      <div className="bg-gradient-to-br from-violet-50 to-cyan-50 dark:from-violet-900/20 dark:to-cyan-900/20 rounded-2xl p-6 text-center">
+                        <div className="mb-4">
+                          <span className="inline-block px-3 py-1 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 text-sm rounded-full font-medium">
+                            📷 原始图片
+                          </span>
+                        </div>
+                        <img
+                          src={originalImage.dataUrl}
+                          alt="原图"
+                          className="max-w-full h-auto rounded-xl shadow-xl mx-auto border-2 border-white dark:border-gray-700"
+                          style={{ maxHeight: '60vh' }}
+                        />
+                        <div className="mt-6 grid grid-cols-3 gap-4 text-sm">
+                          <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
+                            <p className="text-gray-500 dark:text-gray-400 text-xs">尺寸</p>
+                            <p className="font-semibold text-gray-800 dark:text-gray-200">{originalImage.width} × {originalImage.height}px</p>
+                          </div>
+                          <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
+                            <p className="text-gray-500 dark:text-gray-400 text-xs">大小</p>
+                            <p className="font-semibold text-gray-800 dark:text-gray-200">{formatFileSize(originalImage.size)}</p>
+                          </div>
+                          <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
+                            <p className="text-gray-500 dark:text-gray-400 text-xs">格式</p>
+                            <p className="font-semibold text-gray-800 dark:text-gray-200">{originalImage.format.toUpperCase()}</p>
+                          </div>
+                        </div>
                         <button
                           onClick={() => downloadImage(originalImage, `original.${originalImage.format}`)}
-                          className="mt-2 px-4 py-2 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-sm rounded-lg hover:from-violet-600 hover:to-cyan-600 transition-colors"
+                          className="mt-6 px-6 py-3 bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-medium rounded-xl hover:from-violet-600 hover:to-cyan-600 transition-all duration-200 transform hover:scale-105 shadow-lg"
                         >
-                          下载原图
+                          💾 下载原图
                         </button>
                       </div>
                     </div>
                   </div>
                 ) : (
-                  /* 显示对比图 */
-                  <div className="p-4 space-y-6">
-                    {/* 原图 */}
-                    <div className="text-center">
-                      <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                        📷 原图
-                      </div>
-                      <img
-                        src={originalImage.dataUrl}
-                        alt="原图"
-                        className="max-w-full h-auto rounded-lg shadow-sm mx-auto border border-gray-200 dark:border-gray-600"
-                        style={{ maxHeight: '35vh' }}
-                      />
-                      <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                        {originalImage.width} × {originalImage.height}px • {formatFileSize(originalImage.size)}
-                      </div>
-                    </div>
-                    
-                    {/* 分隔线 */}
-                    <div className="flex items-center justify-center">
+                  /* 显示对比图 - 优化左右布局 */
+                  <div className="h-full flex flex-col p-4">
+                    {/* 统一的状态条 */}
+                    <div className="flex items-center justify-center mb-4">
                       <div className="flex-1 border-t border-gray-300 dark:border-gray-600"></div>
-                      <div className="px-4 text-sm text-gray-500 dark:text-gray-400">
-                        {isProcessing ? '⏳ 处理中' : processedImage ? '✨ 处理完成' : '⚡ 等待处理'}
+                      <div className="px-4 py-2 bg-white dark:bg-gray-800 rounded-full border border-gray-200 dark:border-gray-600 text-sm font-medium">
+                        {isProcessing ? (
+                          <span className="text-violet-600 dark:text-violet-400">⏳ 正在处理</span>
+                        ) : processedImage ? (
+                          <span className="text-green-600 dark:text-green-400">✨ 处理完成</span>
+                        ) : (
+                          <span className="text-gray-500 dark:text-gray-400">⚡ 等待处理</span>
+                        )}
                       </div>
                       <div className="flex-1 border-t border-gray-300 dark:border-gray-600"></div>
                     </div>
-                    
-                    {/* 处理后图片 */}
-                    <div className="text-center">
-                      <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-                        🎨 处理后
-                      </div>
-                      {isProcessing ? (
-                        <div className="flex items-center justify-center h-48 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
-                          <div className="text-center">
-                            <div className="animate-spin w-8 h-8 mx-auto mb-2 border-2 border-violet-200 border-t-violet-500 rounded-full"></div>
-                            <p className="text-sm text-gray-600 dark:text-gray-400">正在处理...</p>
-                          </div>
+
+                    {/* 图片对比区域 - 左右布局 */}
+                    <div className="flex-1 grid grid-cols-2 gap-4 min-h-0">
+                      {/* 原图区域 */}
+                      <div className="flex flex-col bg-gray-50 dark:bg-gray-700/30 rounded-xl p-4">
+                        <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3 text-center">
+                          📷 原图
                         </div>
-                      ) : processedImage ? (
-                        <>
+                        <div className="flex-1 flex items-center justify-center min-h-0">
                           <img
-                            src={processedImage.dataUrl}
-                            alt="处理后"
-                            className="max-w-full h-auto rounded-lg shadow-sm mx-auto border border-gray-200 dark:border-gray-600"
-                            style={{ maxHeight: '35vh' }}
+                            src={originalImage.dataUrl}
+                            alt="原图"
+                            className="max-w-full max-h-full object-contain rounded-lg shadow-sm border border-gray-200 dark:border-gray-600"
                           />
-                          <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                            <p>{processedImage.width} × {processedImage.height}px • {formatFileSize(processedImage.size)}</p>
-                            <p className={`font-medium ${originalImage.size > processedImage.size ? 'text-green-600' : 'text-orange-600'}`}>
-                              {originalImage.size > processedImage.size ? '📉 压缩了' : '📈 增大了'} 
-                              {Math.abs(((processedImage.size - originalImage.size) / originalImage.size * 100)).toFixed(1)}%
-                            </p>
-                          </div>
-                          <button
-                            onClick={() => downloadImage(processedImage, `processed.${processedImage.format}`)}
-                            className="mt-3 px-6 py-2 bg-gradient-to-r from-green-500 to-blue-500 text-white text-sm font-medium rounded-lg hover:from-green-600 hover:to-blue-600 transition-colors shadow-lg"
-                          >
-                            💾 下载处理后图片
-                          </button>
-                        </>
-                      ) : (
-                        <div className="flex items-center justify-center h-48 bg-gray-50 dark:bg-gray-700 rounded-lg border border-dashed border-gray-300 dark:border-gray-600">
-                          <p className="text-sm text-gray-500 dark:text-gray-400">👆 点击右侧"立即处理"查看效果</p>
                         </div>
-                      )}
+                        <div className="mt-3 text-xs text-gray-500 dark:text-gray-400 text-center">
+                          <p>{originalImage.width} × {originalImage.height}px</p>
+                          <p className="font-medium">{formatFileSize(originalImage.size)}</p>
+                          <p className="text-gray-400 dark:text-gray-500">{originalImage.format.toUpperCase()}</p>
+                        </div>
+                        <button
+                          onClick={() => downloadImage(originalImage, `original.${originalImage.format}`)}
+                          className="mt-2 px-3 py-1.5 bg-gray-600 hover:bg-gray-700 text-white text-xs rounded-lg transition-colors"
+                        >
+                          下载原图
+                        </button>
+                      </div>
+
+                      {/* 处理后图片区域 */}
+                      <div className="flex flex-col bg-gray-50 dark:bg-gray-700/30 rounded-xl p-4">
+                        <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3 text-center">
+                          🎨 处理后
+                        </div>
+                        <div className="flex-1 flex items-center justify-center min-h-0">
+                          {isProcessing ? (
+                            <div className="text-center">
+                              <div className="animate-spin w-12 h-12 mx-auto mb-3 border-3 border-violet-200 border-t-violet-500 rounded-full"></div>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">正在处理...</p>
+                            </div>
+                          ) : processedImage ? (
+                            <img
+                              src={processedImage.dataUrl}
+                              alt="处理后"
+                              className="max-w-full max-h-full object-contain rounded-lg shadow-sm border border-gray-200 dark:border-gray-600"
+                            />
+                          ) : (
+                            <div className="text-center p-8">
+                              <div className="w-16 h-16 mx-auto mb-3 bg-gradient-to-br from-violet-100 to-cyan-100 dark:from-violet-900/30 dark:to-cyan-900/30 rounded-full flex items-center justify-center">
+                                <span className="text-2xl">🚀</span>
+                              </div>
+                              <p className="text-sm text-gray-500 dark:text-gray-400">点击右侧"立即处理"</p>
+                            </div>
+                          )}
+                        </div>
+                        {processedImage && (
+                          <>
+                            <div className="mt-3 text-xs text-gray-500 dark:text-gray-400 text-center">
+                              <p>{processedImage.width} × {processedImage.height}px</p>
+                              <p className="font-medium">{formatFileSize(processedImage.size)}</p>
+                              <p className={`font-medium ${
+                                originalImage.size > processedImage.size 
+                                  ? 'text-green-600 dark:text-green-400' 
+                                  : 'text-orange-600 dark:text-orange-400'
+                              }`}>
+                                {originalImage.size > processedImage.size ? '📉 压缩' : '📈 增大'} 
+                                {Math.abs(((processedImage.size - originalImage.size) / originalImage.size * 100)).toFixed(1)}%
+                              </p>
+                            </div>
+                            <button
+                              onClick={() => downloadImage(processedImage, `processed.${processedImage.format}`)}
+                              className="mt-2 px-3 py-1.5 bg-gradient-to-r from-green-500 to-blue-500 text-white text-xs font-medium rounded-lg hover:from-green-600 hover:to-blue-600 transition-colors"
+                            >
+                              💾 下载处理后
+                            </button>
+                          </>
+                        )}
+                      </div>
                     </div>
                   </div>
                 )}
@@ -193,14 +240,16 @@ export default function ImageProcessor() {
             </div>
 
             {/* 右侧：控制面板 */}
-            <div className="w-80 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm flex flex-col">
-              <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-                <h3 className="text-lg font-semibold text-gray-800 dark:text-gray-200">
-                  处理设置 ⚙️
+            <div className="w-96 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm flex flex-col border-l border-gray-200 dark:border-gray-700 shadow-lg">
+              <div className="p-5 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-violet-50 to-cyan-50 dark:from-violet-900/20 dark:to-cyan-900/20">
+                <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center">
+                  <span className="mr-2">⚙️</span>
+                  处理设置
                 </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">专业图片处理工具</p>
               </div>
               
-              <div className="flex-1 overflow-y-auto p-4">
+              <div className="flex-1 overflow-y-auto p-5">
                 <ProcessingControls
                   options={processingOptions}
                   onOptionsChange={setProcessingOptions}
