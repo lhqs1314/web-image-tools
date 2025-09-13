@@ -27,7 +27,7 @@ export default function Home() {
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-gradient-radial from-cyan-100/5 via-cyan-50/2 to-transparent dark:from-cyan-900/3 dark:via-cyan-950/1 dark:to-transparent blur-3xl"></div>
       </div>
       {/* 精简高效的标题栏 */}
-      <header className="relative z-10 flex-shrink-0 px-4 py-3 backdrop-blur-sm border-b border-white/30 dark:border-white/10">
+      <header className="relative z-10 flex-shrink-0 px-4 py-3 bg-white/10 dark:bg-white/5 backdrop-blur-xl border-b border-white/20 dark:border-white/10">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <div className="flex items-center space-x-3">
             <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-violet-700 via-purple-600 to-cyan-600 dark:from-violet-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent">

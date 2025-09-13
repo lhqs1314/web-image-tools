@@ -78,9 +78,9 @@ export default function ImageProcessor() {
         ) : (
           /* 处理状态：左右分栏布局 */
           <>
-            {/* 左侧：图片预览区域 - 卡片风格 */}
-            <div className="flex-1 min-h-0 h-full lg:h-auto bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 flex flex-col overflow-hidden">
-              <div className="p-5 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 flex items-center justify-between">
+            {/* 左侧：图片预览区域 - 玻璃拟态风格 */}
+            <div className="flex-1 min-h-0 h-full lg:h-auto bg-white/20 dark:bg-gray-900/30 backdrop-blur-xl border border-white/30 dark:border-white/10 shadow-2xl shadow-purple-500/10 dark:shadow-purple-400/5 rounded-3xl flex flex-col overflow-hidden">
+              <div className="p-5 border-b border-white/20 dark:border-white/10 bg-gradient-to-r from-white/30 to-white/10 dark:from-white/5 dark:to-transparent backdrop-blur-sm flex items-center justify-between">
                 <div>
                   <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center">
                     <span className="mr-2">🖼️</span>
@@ -104,7 +104,7 @@ export default function ImageProcessor() {
                   /* 只显示原图 */
                   <div className="p-6 flex flex-col items-center justify-center min-h-0 flex-1">
                     <div className="w-full max-w-4xl">
-                      <div className="bg-gradient-to-br from-violet-50 to-cyan-50 dark:from-violet-900/20 dark:to-cyan-900/20 rounded-2xl p-6 text-center">
+                      <div className="bg-white/30 dark:bg-white/5 backdrop-blur-lg rounded-2xl p-6 text-center border border-white/40 dark:border-white/10 shadow-lg shadow-white/20">
                         <div className="mb-4">
                           <span className="inline-block px-3 py-1 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 text-sm rounded-full font-medium">
                             📷 原始图片
@@ -117,15 +117,15 @@ export default function ImageProcessor() {
                           style={{ maxHeight: '60vh' }}
                         />
                         <div className="mt-6 grid grid-cols-3 gap-4 text-sm">
-                          <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
+                          <div className="bg-white/40 dark:bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/30 dark:border-white/20">
                             <p className="text-gray-500 dark:text-gray-400 text-xs">尺寸</p>
                             <p className="font-semibold text-gray-800 dark:text-gray-200">{originalImage.width} × {originalImage.height}px</p>
                           </div>
-                          <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
+                          <div className="bg-white/40 dark:bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/30 dark:border-white/20">
                             <p className="text-gray-500 dark:text-gray-400 text-xs">大小</p>
                             <p className="font-semibold text-gray-800 dark:text-gray-200">{formatFileSize(originalImage.size)}</p>
                           </div>
-                          <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-600">
+                          <div className="bg-white/40 dark:bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/30 dark:border-white/20">
                             <p className="text-gray-500 dark:text-gray-400 text-xs">格式</p>
                             <p className="font-semibold text-gray-800 dark:text-gray-200">{originalImage.format.toUpperCase()}</p>
                           </div>
@@ -160,7 +160,7 @@ export default function ImageProcessor() {
                     {/* 图片对比区域 - 左右布局 */}
                     <div className="flex-1 grid grid-cols-2 gap-4 min-h-0">
                       {/* 原图区域 */}
-                      <div className="flex flex-col bg-gray-50 dark:bg-gray-700/30 rounded-xl p-4">
+                      <div className="flex flex-col bg-white/20 dark:bg-white/5 backdrop-blur-md rounded-xl p-4 border border-white/30 dark:border-white/10">
                         <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3 text-center">
                           📷 原图
                         </div>
@@ -185,7 +185,7 @@ export default function ImageProcessor() {
                       </div>
 
                       {/* 处理后图片区域 */}
-                      <div className="flex flex-col bg-gray-50 dark:bg-gray-700/30 rounded-xl p-4">
+                      <div className="flex flex-col bg-white/20 dark:bg-white/5 backdrop-blur-md rounded-xl p-4 border border-white/30 dark:border-white/10">
                         <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3 text-center">
                           🎨 处理后
                         </div>
@@ -239,9 +239,9 @@ export default function ImageProcessor() {
               </div>
             </div>
 
-            {/* 右侧：控制面板 - 卡片风格 */}
-            <div className="w-full lg:w-96 lg:min-w-96 min-h-96 lg:min-h-0 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm rounded-2xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 flex flex-col overflow-hidden">
-              <div className="p-5 border-b border-gray-200 dark:border-gray-700 bg-gradient-to-r from-violet-50 to-cyan-50 dark:from-violet-900/20 dark:to-cyan-900/20">
+            {/* 右侧：控制面板 - 玻璃拟态风格 */}
+            <div className="w-full lg:w-96 lg:min-w-96 min-h-96 lg:min-h-0 bg-white/20 dark:bg-gray-900/30 backdrop-blur-xl border border-white/30 dark:border-white/10 shadow-2xl shadow-cyan-500/10 dark:shadow-cyan-400/5 rounded-3xl flex flex-col overflow-hidden">
+              <div className="p-5 border-b border-white/20 dark:border-white/10 bg-gradient-to-r from-white/30 to-white/10 dark:from-white/5 dark:to-transparent backdrop-blur-sm">
                 <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center">
                   <span className="mr-2">⚙️</span>
                   处理设置
