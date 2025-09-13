@@ -2,7 +2,6 @@
 
 import React, { useState, useCallback } from 'react'
 import ImageUpload from './ImageUpload'
-import ImagePreview from './ImagePreview'
 import ProcessingControls from './ProcessingControls'
 import AdvancedFeatures from './AdvancedFeatures'
 import { ProcessingOptions, ImageData } from '@/types/image'
@@ -95,78 +94,97 @@ export default function ImageProcessor() {
                 </button>
               </div>
               
-              <div className="flex-1 overflow-hidden">
+              <div className="flex-1 overflow-y-auto">
                 {!processedImage && !isProcessing ? (
                   /* 只显示原图 */
-                  <div className="h-full flex items-center justify-center p-6">
-                    <div className="max-w-full max-h-full">
+                  <div className="p-6">
+                    <div className="text-center">
                       <img
                         src={originalImage.dataUrl}
                         alt="原图"
-                        className="max-w-full max-h-full object-contain rounded-lg shadow-lg"
+                        className="max-w-full h-auto rounded-lg shadow-lg mx-auto"
+                        style={{ maxHeight: '70vh' }}
                       />
-                      <div className="text-center mt-4 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
                         <p>{originalImage.width} × {originalImage.height}px</p>
                         <p>{formatFileSize(originalImage.size)}</p>
+                        <p>{originalImage.format.toUpperCase()}</p>
+                        <button
+                          onClick={() => downloadImage(originalImage, `original.${originalImage.format}`)}
+                          className="mt-2 px-4 py-2 bg-gradient-to-r from-violet-500 to-cyan-500 text-white text-sm rounded-lg hover:from-violet-600 hover:to-cyan-600 transition-colors"
+                        >
+                          下载原图
+                        </button>
                       </div>
                     </div>
                   </div>
                 ) : (
                   /* 显示对比图 */
-                  <div className="h-full flex flex-col">
+                  <div className="p-4 space-y-6">
                     {/* 原图 */}
-                    <div className="flex-1 flex items-center justify-center p-3 border-b border-gray-200 dark:border-gray-700">
-                      <div className="max-w-full max-h-full">
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-2 text-center">
-                          原图
-                        </div>
-                        <img
-                          src={originalImage.dataUrl}
-                          alt="原图"
-                          className="max-w-full max-h-full object-contain rounded-lg shadow-sm"
-                        />
+                    <div className="text-center">
+                      <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                        📷 原图
+                      </div>
+                      <img
+                        src={originalImage.dataUrl}
+                        alt="原图"
+                        className="max-w-full h-auto rounded-lg shadow-sm mx-auto border border-gray-200 dark:border-gray-600"
+                        style={{ maxHeight: '35vh' }}
+                      />
+                      <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                        {originalImage.width} × {originalImage.height}px • {formatFileSize(originalImage.size)}
                       </div>
                     </div>
                     
-                    {/* 处理后图片 */}
-                    <div className="flex-1 flex items-center justify-center p-3">
-                      <div className="max-w-full max-h-full">
-                        <div className="text-xs text-gray-500 dark:text-gray-400 mb-2 text-center">
-                          处理后
-                        </div>
-                        {isProcessing ? (
-                          <div className="flex items-center justify-center h-32">
-                            <div className="text-center">
-                              <div className="animate-spin w-8 h-8 mx-auto mb-2 border-2 border-violet-200 border-t-violet-500 rounded-full"></div>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">处理中...</p>
-                            </div>
-                          </div>
-                        ) : processedImage ? (
-                          <>
-                            <img
-                              src={processedImage.dataUrl}
-                              alt="处理后"
-                              className="max-w-full max-h-full object-contain rounded-lg shadow-sm"
-                            />
-                            <div className="text-center mt-2 text-xs text-gray-600 dark:text-gray-400">
-                              <p>{processedImage.width} × {processedImage.height}px</p>
-                              <p className="flex items-center justify-center space-x-2">
-                                <span>{formatFileSize(processedImage.size)}</span>
-                                <span className={`${originalImage.size > processedImage.size ? 'text-green-600' : 'text-orange-600'}`}>
-                                  {originalImage.size > processedImage.size ? '↓' : '↑'} 
-                                  {Math.abs(((processedImage.size - originalImage.size) / originalImage.size * 100)).toFixed(1)}%
-                                </span>
-                              </p>
-                              <button
-                                onClick={() => downloadImage(processedImage, `processed.${processedImage.format}`)}
-                                className="mt-2 px-4 py-1 bg-gradient-to-r from-green-500 to-blue-500 text-white text-xs rounded-lg hover:from-green-600 hover:to-blue-600 transition-colors"
-                              >
-                                下载图片
-                              </button>
-                            </div>
-                          </>
-                        ) : null}
+                    {/* 分隔线 */}
+                    <div className="flex items-center justify-center">
+                      <div className="flex-1 border-t border-gray-300 dark:border-gray-600"></div>
+                      <div className="px-4 text-sm text-gray-500 dark:text-gray-400">
+                        {isProcessing ? '⏳ 处理中' : processedImage ? '✨ 处理完成' : '⚡ 等待处理'}
                       </div>
+                      <div className="flex-1 border-t border-gray-300 dark:border-gray-600"></div>
+                    </div>
+                    
+                    {/* 处理后图片 */}
+                    <div className="text-center">
+                      <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+                        🎨 处理后
+                      </div>
+                      {isProcessing ? (
+                        <div className="flex items-center justify-center h-48 bg-gray-50 dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600">
+                          <div className="text-center">
+                            <div className="animate-spin w-8 h-8 mx-auto mb-2 border-2 border-violet-200 border-t-violet-500 rounded-full"></div>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">正在处理...</p>
+                          </div>
+                        </div>
+                      ) : processedImage ? (
+                        <>
+                          <img
+                            src={processedImage.dataUrl}
+                            alt="处理后"
+                            className="max-w-full h-auto rounded-lg shadow-sm mx-auto border border-gray-200 dark:border-gray-600"
+                            style={{ maxHeight: '35vh' }}
+                          />
+                          <div className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                            <p>{processedImage.width} × {processedImage.height}px • {formatFileSize(processedImage.size)}</p>
+                            <p className={`font-medium ${originalImage.size > processedImage.size ? 'text-green-600' : 'text-orange-600'}`}>
+                              {originalImage.size > processedImage.size ? '📉 压缩了' : '📈 增大了'} 
+                              {Math.abs(((processedImage.size - originalImage.size) / originalImage.size * 100)).toFixed(1)}%
+                            </p>
+                          </div>
+                          <button
+                            onClick={() => downloadImage(processedImage, `processed.${processedImage.format}`)}
+                            className="mt-3 px-6 py-2 bg-gradient-to-r from-green-500 to-blue-500 text-white text-sm font-medium rounded-lg hover:from-green-600 hover:to-blue-600 transition-colors shadow-lg"
+                          >
+                            💾 下载处理后图片
+                          </button>
+                        </>
+                      ) : (
+                        <div className="flex items-center justify-center h-48 bg-gray-50 dark:bg-gray-700 rounded-lg border border-dashed border-gray-300 dark:border-gray-600">
+                          <p className="text-sm text-gray-500 dark:text-gray-400">👆 点击右侧"立即处理"查看效果</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 )}
@@ -218,6 +236,19 @@ export default function ImageProcessor() {
   }
 }
 
+// 更精确的文件大小计算
+function getDataUrlSize(dataUrl: string): number {
+  // 移除data:image/jpeg;base64, 前缀
+  const base64String = dataUrl.split(',')[1]
+  if (!base64String) return 0
+  
+  // 计算padding
+  const padding = (base64String.match(/=/g) || []).length
+  
+  // 精确计算字节数
+  return Math.floor((base64String.length * 3) / 4) - padding
+}
+
 async function processImage(original: ImageData, options: ProcessingOptions): Promise<ImageData> {
   return new Promise((resolve) => {
     const canvas = document.createElement('canvas')
@@ -255,32 +286,88 @@ async function processImage(original: ImageData, options: ProcessingOptions): Pr
       
       applyFilter(ctx, canvas, options.filter || 'none')
       
-      const processWithMaxFileSize = (quality: number): string => {
-        const mimeType = 
-          options.format === 'jpeg' ? 'image/jpeg' : 
-          options.format === 'png' ? 'image/png' :
-          options.format === 'webp' ? 'image/webp' :
-          options.format === 'avif' ? 'image/avif' :
-          options.format === 'bmp' ? 'image/bmp' :
-          options.format === 'ico' ? 'image/x-icon' :
-          options.format === 'tiff' ? 'image/tiff' :
-          options.format === 'gif' ? 'image/gif' :
-          'image/jpeg'
+      // 获取正确的MIME类型和质量支持
+      const getMimeType = (format: string) => {
+        switch (format) {
+          case 'jpeg': return 'image/jpeg'
+          case 'png': return 'image/png'
+          case 'webp': return 'image/webp'
+          case 'avif': return 'image/avif'
+          default: return 'image/jpeg' // 其他格式转为jpeg
+        }
+      }
+      
+      const supportsQuality = (format: string) => {
+        return ['jpeg', 'webp', 'avif'].includes(format)
+      }
+      
+      const processWithQuality = (quality: number): string => {
+        const mimeType = getMimeType(options.format)
         
-        return canvas.toDataURL(mimeType, quality / 100)
+        if (supportsQuality(options.format)) {
+          return canvas.toDataURL(mimeType, quality / 100)
+        } else {
+          // PNG等无损格式，忽略质量参数
+          return canvas.toDataURL(mimeType)
+        }
       }
       
       let finalQuality = options.quality
-      let dataUrl = processWithMaxFileSize(finalQuality)
+      let dataUrl = processWithQuality(finalQuality)
       
-      if (options.maxFileSize > 0) {
-        let currentSize = Math.round((dataUrl.length * 3) / 4)
+      // 文件大小控制逻辑
+      if (options.maxFileSize > 0 && supportsQuality(options.format)) {
         const targetSize = options.maxFileSize * 1024
+        let currentSize = getDataUrlSize(dataUrl)
         
-        while (currentSize > targetSize && finalQuality > 10) {
-          finalQuality -= 5
-          dataUrl = processWithMaxFileSize(finalQuality)
-          currentSize = Math.round((dataUrl.length * 3) / 4)
+        // 如果当前文件已经超出限制，逐步降低质量
+        while (currentSize > targetSize && finalQuality > 5) {
+          finalQuality = Math.max(5, finalQuality - 10) // 更大步长降低质量
+          dataUrl = processWithQuality(finalQuality)
+          currentSize = getDataUrlSize(dataUrl)
+          
+          // 防止无限循环
+          if (finalQuality <= 5) break
+        }
+        
+        // 如果还是太大，尝试缩小尺寸
+        if (currentSize > targetSize) {
+          const scaleFactor = Math.sqrt(targetSize / currentSize)
+          const newWidth = Math.floor(canvas.width * scaleFactor)
+          const newHeight = Math.floor(canvas.height * scaleFactor)
+          
+          if (newWidth > 50 && newHeight > 50) { // 最小尺寸限制
+            // 重新创建canvas并绘制
+            const newCanvas = document.createElement('canvas')
+            const newCtx = newCanvas.getContext('2d')!
+            newCanvas.width = newWidth
+            newCanvas.height = newHeight
+            
+            // 重新绘制整个图片
+            newCtx.save()
+            newCtx.translate(newWidth / 2, newHeight / 2)
+            
+            if (options.rotation) {
+              newCtx.rotate((options.rotation * Math.PI) / 180)
+            }
+            
+            const scaleX = options.flipHorizontal ? -1 : 1
+            const scaleY = options.flipVertical ? -1 : 1
+            newCtx.scale(scaleX, scaleY)
+            
+            newCtx.drawImage(img, -newWidth / 2, -newHeight / 2, newWidth, newHeight)
+            newCtx.restore()
+            
+            applyFilter(newCtx, newCanvas, options.filter || 'none')
+            
+            // 更新canvas引用
+            canvas.width = newWidth
+            canvas.height = newHeight
+            ctx.clearRect(0, 0, newWidth, newHeight)
+            ctx.drawImage(newCanvas, 0, 0)
+            
+            dataUrl = processWithQuality(finalQuality)
+          }
         }
       }
       
@@ -288,7 +375,7 @@ async function processImage(original: ImageData, options: ProcessingOptions): Pr
         dataUrl,
         width: canvas.width,
         height: canvas.height,
-        size: Math.round((dataUrl.length * 3) / 4),
+        size: getDataUrlSize(dataUrl),
         format: options.format
       })
     }

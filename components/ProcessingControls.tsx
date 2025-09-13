@@ -92,6 +92,11 @@ export default function ProcessingControls({
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
           质量: {options.quality}%
+          {!['jpeg', 'webp', 'avif'].includes(options.format) && (
+            <span className="text-xs text-orange-600 dark:text-orange-400 ml-2">
+              ({options.format.toUpperCase()}格式无质量控制)
+            </span>
+          )}
         </label>
         <input
           type="range"
@@ -99,8 +104,14 @@ export default function ProcessingControls({
           max="100"
           value={options.quality}
           onChange={(e) => updateOption('quality', parseInt(e.target.value))}
-          className="w-full h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer slider"
+          disabled={!['jpeg', 'webp', 'avif'].includes(options.format)}
+          className="w-full h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer slider disabled:opacity-50"
         />
+        {!['jpeg', 'webp', 'avif'].includes(options.format) && (
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            💡 如需压缩，建议选择JPEG或WebP格式
+          </p>
+        )}
       </div>
 
       {/* 处理按钮 - 放在高级设置之前，确保始终可见 */}
@@ -208,7 +219,12 @@ export default function ProcessingControls({
 
           {/* 文件大小限制 */}
           <div>
-            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">大小限制(KB)</label>
+            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">
+              大小限制(KB)
+              {!['jpeg', 'webp', 'avif'].includes(options.format) && (
+                <span className="text-orange-500 ml-1">⚠️</span>
+              )}
+            </label>
             <input
               type="number"
               value={options.maxFileSize || ''}
@@ -216,6 +232,11 @@ export default function ProcessingControls({
               className="w-full p-1 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
               placeholder="无限制"
             />
+            {!['jpeg', 'webp', 'avif'].includes(options.format) && options.maxFileSize > 0 && (
+              <p className="text-xs text-orange-600 dark:text-orange-400 mt-1">
+                当前格式不支持大小控制，建议使用JPEG/WebP
+              </p>
+            )}
           </div>
         </div>
       </details>
