@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useCallback } from 'react'
+import imageCompression from 'browser-image-compression'
 import ImageUpload from './ImageUpload'
 import ProcessingControls from './ProcessingControls'
 import AdvancedFeatures from './AdvancedFeatures'
@@ -250,127 +251,144 @@ function getDataUrlSize(dataUrl: string): number {
 }
 
 async function processImage(original: ImageData, options: ProcessingOptions): Promise<ImageData> {
-  return new Promise((resolve) => {
+  try {
+    // 将dataURL转换为File对象
+    const response = await fetch(original.dataUrl)
+    const blob = await response.blob()
+    const file = new File([blob], 'image', { type: blob.type })
+
+    // 计算目标尺寸
+    let targetWidth = options.width || original.width
+    let targetHeight = options.height || original.height
+    
+    if (options.maintainAspectRatio && (options.width || options.height)) {
+      const aspectRatio = original.width / original.height
+      if (options.width && !options.height) {
+        targetHeight = options.width / aspectRatio
+      } else if (options.height && !options.width) {
+        targetWidth = options.height * aspectRatio
+      }
+    }
+
+    // 第一步：使用专业库进行基础压缩
+    const compressionOptions: any = {
+      maxSizeMB: options.maxFileSize > 0 ? options.maxFileSize / 1024 : undefined,
+      maxWidthOrHeight: Math.max(targetWidth, targetHeight),
+      useWebWorker: false,
+      fileType: getMimeTypeFromFormat(options.format),
+      initialQuality: options.quality / 100
+    }
+
+    // 移除undefined值
+    Object.keys(compressionOptions).forEach(key => {
+      if (compressionOptions[key] === undefined) {
+        delete compressionOptions[key]
+      }
+    })
+
+    let compressedFile = file
+    
+    // 对于所有格式都尝试压缩
+    try {
+      compressedFile = await imageCompression(file, compressionOptions)
+    } catch (error) {
+      console.warn('Primary compression failed, using fallback:', error)
+    }
+
+    // 第二步：应用变换和滤镜
+    const processedImageData = await applyTransformsAndFilters(
+      compressedFile, 
+      original,
+      options,
+      targetWidth,
+      targetHeight
+    )
+
+    return processedImageData
+  } catch (error) {
+    console.error('Image processing failed:', error)
+    throw error
+  }
+}
+
+function getMimeTypeFromFormat(format: string): string {
+  const mimeTypes: Record<string, string> = {
+    'jpeg': 'image/jpeg',
+    'png': 'image/png', 
+    'webp': 'image/webp',
+    'avif': 'image/avif',
+    'bmp': 'image/bmp',
+    'gif': 'image/gif',
+    'tiff': 'image/tiff',
+    'ico': 'image/x-icon'
+  }
+  return mimeTypes[format] || 'image/jpeg'
+}
+
+async function applyTransformsAndFilters(
+  file: File,
+  _originalImageData: ImageData,
+  options: ProcessingOptions,
+  targetWidth: number,
+  targetHeight: number
+): Promise<ImageData> {
+  return new Promise((resolve, reject) => {
     const canvas = document.createElement('canvas')
     const ctx = canvas.getContext('2d')!
     const img = new Image()
-    
+
     img.onload = () => {
-      let { width, height } = options
-      
-      if (options.maintainAspectRatio && (width || height)) {
-        const aspectRatio = original.width / original.height
-        if (width && !height) {
-          height = width / aspectRatio
-        } else if (height && !width) {
-          width = height * aspectRatio
-        }
-      }
-      
-      canvas.width = width || original.width
-      canvas.height = height || original.height
-      
+      canvas.width = targetWidth
+      canvas.height = targetHeight
+
       ctx.save()
       ctx.translate(canvas.width / 2, canvas.height / 2)
-      
+
+      // 应用旋转
       if (options.rotation) {
         ctx.rotate((options.rotation * Math.PI) / 180)
       }
-      
+
+      // 应用翻转
       const scaleX = options.flipHorizontal ? -1 : 1
       const scaleY = options.flipVertical ? -1 : 1
       ctx.scale(scaleX, scaleY)
-      
+
+      // 绘制图片
       ctx.drawImage(img, -canvas.width / 2, -canvas.height / 2, canvas.width, canvas.height)
       ctx.restore()
-      
+
+      // 应用滤镜
       applyFilter(ctx, canvas, options.filter || 'none')
-      
-      // 获取正确的MIME类型和质量支持
-      const getMimeType = (format: string) => {
-        switch (format) {
-          case 'jpeg': return 'image/jpeg'
-          case 'png': return 'image/png'
-          case 'webp': return 'image/webp'
-          case 'avif': return 'image/avif'
-          default: return 'image/jpeg' // 其他格式转为jpeg
-        }
+
+      // 最终输出
+      const mimeType = getMimeTypeFromFormat(options.format)
+      let dataUrl: string
+
+      if (['jpeg', 'webp'].includes(options.format)) {
+        dataUrl = canvas.toDataURL(mimeType, options.quality / 100)
+      } else {
+        dataUrl = canvas.toDataURL(mimeType)
       }
-      
-      const supportsQuality = (format: string) => {
-        return ['jpeg', 'webp', 'avif'].includes(format)
-      }
-      
-      const processWithQuality = (quality: number): string => {
-        const mimeType = getMimeType(options.format)
-        
-        if (supportsQuality(options.format)) {
-          return canvas.toDataURL(mimeType, quality / 100)
-        } else {
-          // PNG等无损格式，忽略质量参数
-          return canvas.toDataURL(mimeType)
-        }
-      }
-      
-      let finalQuality = options.quality
-      let dataUrl = processWithQuality(finalQuality)
-      
-      // 文件大小控制逻辑
-      if (options.maxFileSize > 0 && supportsQuality(options.format)) {
+
+      // 如果有文件大小限制且当前格式不支持质量控制，尝试转换为JPEG
+      if (options.maxFileSize > 0 && !['jpeg', 'webp', 'avif'].includes(options.format)) {
+        const currentSize = getDataUrlSize(dataUrl)
         const targetSize = options.maxFileSize * 1024
-        let currentSize = getDataUrlSize(dataUrl)
-        
-        // 如果当前文件已经超出限制，逐步降低质量
-        while (currentSize > targetSize && finalQuality > 5) {
-          finalQuality = Math.max(5, finalQuality - 10) // 更大步长降低质量
-          dataUrl = processWithQuality(finalQuality)
-          currentSize = getDataUrlSize(dataUrl)
-          
-          // 防止无限循环
-          if (finalQuality <= 5) break
-        }
-        
-        // 如果还是太大，尝试缩小尺寸
+
         if (currentSize > targetSize) {
-          const scaleFactor = Math.sqrt(targetSize / currentSize)
-          const newWidth = Math.floor(canvas.width * scaleFactor)
-          const newHeight = Math.floor(canvas.height * scaleFactor)
+          // 自动转换为JPEG以支持压缩
+          dataUrl = canvas.toDataURL('image/jpeg', options.quality / 100)
           
-          if (newWidth > 50 && newHeight > 50) { // 最小尺寸限制
-            // 重新创建canvas并绘制
-            const newCanvas = document.createElement('canvas')
-            const newCtx = newCanvas.getContext('2d')!
-            newCanvas.width = newWidth
-            newCanvas.height = newHeight
-            
-            // 重新绘制整个图片
-            newCtx.save()
-            newCtx.translate(newWidth / 2, newHeight / 2)
-            
-            if (options.rotation) {
-              newCtx.rotate((options.rotation * Math.PI) / 180)
-            }
-            
-            const scaleX = options.flipHorizontal ? -1 : 1
-            const scaleY = options.flipVertical ? -1 : 1
-            newCtx.scale(scaleX, scaleY)
-            
-            newCtx.drawImage(img, -newWidth / 2, -newHeight / 2, newWidth, newHeight)
-            newCtx.restore()
-            
-            applyFilter(newCtx, newCanvas, options.filter || 'none')
-            
-            // 更新canvas引用
-            canvas.width = newWidth
-            canvas.height = newHeight
-            ctx.clearRect(0, 0, newWidth, newHeight)
-            ctx.drawImage(newCanvas, 0, 0)
-            
-            dataUrl = processWithQuality(finalQuality)
+          // 如果仍然太大，进一步降低质量
+          let quality = options.quality
+          while (getDataUrlSize(dataUrl) > targetSize && quality > 10) {
+            quality -= 10
+            dataUrl = canvas.toDataURL('image/jpeg', quality / 100)
           }
         }
       }
-      
+
       resolve({
         dataUrl,
         width: canvas.width,
@@ -379,8 +397,12 @@ async function processImage(original: ImageData, options: ProcessingOptions): Pr
         format: options.format
       })
     }
+
+    img.onerror = () => reject(new Error('Failed to load image'))
     
-    img.src = original.dataUrl
+    // 从压缩后的文件创建URL
+    const url = URL.createObjectURL(file)
+    img.src = url
   })
 }
 
