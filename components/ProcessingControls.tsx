@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { useLanguage } from '@/contexts/LanguageContext'
 import { ProcessingOptions } from '@/types/image'
 
 interface ProcessingControlsProps {
@@ -16,28 +17,29 @@ export default function ProcessingControls({
   onProcess, 
   isProcessing 
 }: ProcessingControlsProps) {
+  const { t } = useLanguage()
   
   const updateOption = (key: keyof ProcessingOptions, value: any) => {
     onOptionsChange({ ...options, [key]: value })
   }
 
   const formatOptions = [
-    { value: 'jpeg', label: 'JPEG', desc: '通用格式，压缩率高' },
-    { value: 'png', label: 'PNG', desc: '无损压缩，支持透明' },
-    { value: 'webp', label: 'WebP', desc: '现代格式，最佳压缩' },
-    { value: 'avif', label: 'AVIF', desc: '新标准，极高压缩' },
-    { value: 'svg', label: 'SVG', desc: '矢量格式，无限缩放' },
-    { value: 'bmp', label: 'BMP', desc: '位图格式，无压缩' },
-    { value: 'ico', label: 'ICO', desc: '图标格式，多尺寸' },
-    { value: 'tiff', label: 'TIFF', desc: '专业格式，高质量' },
-    { value: 'gif', label: 'GIF', desc: '动画支持，有限色彩' }
+    { value: 'jpeg', label: 'JPEG', desc: t.formats.jpeg },
+    { value: 'png', label: 'PNG', desc: t.formats.png },
+    { value: 'webp', label: 'WebP', desc: t.formats.webp },
+    { value: 'avif', label: 'AVIF', desc: t.formats.avif },
+    { value: 'svg', label: 'SVG', desc: t.formats.svg },
+    { value: 'bmp', label: 'BMP', desc: t.formats.bmp },
+    { value: 'ico', label: 'ICO', desc: t.formats.ico },
+    { value: 'tiff', label: 'TIFF', desc: t.formats.tiff },
+    { value: 'gif', label: 'GIF', desc: t.formats.gif }
   ]
 
   const quickPresets = [
-    { name: '高质量', icon: '⭐', quality: 95, maxFileSize: 0 },
-    { name: '平衡', icon: '⚖️', quality: 80, maxFileSize: 0 },
-    { name: '小文件', icon: '📱', quality: 60, maxFileSize: 500 },
-    { name: '极限压缩', icon: '🗜️', quality: 40, maxFileSize: 200 }
+    { name: t.presets.highQuality, icon: '⭐', quality: 95, maxFileSize: 0 },
+    { name: t.presets.balanced, icon: '⚖️', quality: 80, maxFileSize: 0 },
+    { name: t.presets.smallFile, icon: '📱', quality: 60, maxFileSize: 500 },
+    { name: t.presets.maxCompress, icon: '🗜️', quality: 40, maxFileSize: 200 }
   ]
 
   const applyPreset = (preset: any) => {
@@ -53,7 +55,7 @@ export default function ProcessingControls({
       {/* 快速预设 - 横向排列 */}
       <div>
         <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-          快速预设
+          {t.quickPresets}
         </h4>
         <div className="grid grid-cols-2 gap-1">
           {quickPresets.map((preset, index) => (
@@ -74,7 +76,7 @@ export default function ProcessingControls({
       {/* 格式选择 */}
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-          格式
+          {t.format}
         </label>
         <select
           value={options.format}
@@ -92,9 +94,9 @@ export default function ProcessingControls({
       {/* 质量调节 */}
       <div>
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-          质量: {options.quality}%
+          {t.quality}: {options.quality}%
           <span className="text-xs text-green-600 dark:text-green-400 ml-2">
-            (支持所有格式)
+            {t.allFormatsSupported}
           </span>
         </label>
         <input
@@ -106,7 +108,7 @@ export default function ProcessingControls({
           className="w-full h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer slider"
         />
         <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-          ✨ 智能压缩算法，适配所有图片格式
+          {t.smartCompressionNote}
         </p>
       </div>
 
@@ -119,12 +121,12 @@ export default function ProcessingControls({
         {isProcessing ? (
           <div className="flex items-center justify-center space-x-2">
             <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
-            <span>处理中...</span>
+            <span>{t.processingInProgress}</span>
           </div>
         ) : (
           <div className="flex items-center justify-center space-x-2">
             <span>🚀</span>
-            <span>立即处理</span>
+            <span>{t.processNow}</span>
           </div>
         )}
       </button>
@@ -132,29 +134,29 @@ export default function ProcessingControls({
       {/* 高级设置 - 折叠显示 */}
       <details className="bg-gray-50 dark:bg-gray-700/30 rounded-lg">
         <summary className="p-2 cursor-pointer text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-600/30 rounded-lg">
-          高级设置 ⚙️
+          {t.advancedSettings}
         </summary>
         <div className="p-3 space-y-3 text-sm">
           {/* 尺寸设置 */}
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">宽度</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t.width}</label>
               <input
                 type="number"
                 value={options.width || ''}
                 onChange={(e) => updateOption('width', parseInt(e.target.value) || 0)}
                 className="w-full p-1 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-                placeholder="自动"
+                placeholder={t.auto}
               />
             </div>
             <div>
-              <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">高度</label>
+              <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t.height}</label>
               <input
                 type="number"
                 value={options.height || ''}
                 onChange={(e) => updateOption('height', parseInt(e.target.value) || 0)}
                 className="w-full p-1 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-                placeholder="自动"
+                placeholder={t.auto}
               />
             </div>
           </div>
@@ -168,7 +170,7 @@ export default function ProcessingControls({
                 onChange={(e) => updateOption('maintainAspectRatio', e.target.checked)}
                 className="w-3 h-3 text-violet-600 rounded"
               />
-              <span className="text-xs text-gray-700 dark:text-gray-300">保持宽高比</span>
+              <span className="text-xs text-gray-700 dark:text-gray-300">{t.maintainAspectRatio}</span>
             </label>
             
             <div className="flex space-x-3">
@@ -179,7 +181,7 @@ export default function ProcessingControls({
                   onChange={(e) => updateOption('flipHorizontal', e.target.checked)}
                   className="w-3 h-3 text-violet-600 rounded"
                 />
-                <span className="text-xs text-gray-700 dark:text-gray-300">水平翻转</span>
+                <span className="text-xs text-gray-700 dark:text-gray-300">{t.flipHorizontal}</span>
               </label>
               <label className="flex items-center space-x-1">
                 <input
@@ -188,14 +190,14 @@ export default function ProcessingControls({
                   onChange={(e) => updateOption('flipVertical', e.target.checked)}
                   className="w-3 h-3 text-violet-600 rounded"
                 />
-                <span className="text-xs text-gray-700 dark:text-gray-300">垂直翻转</span>
+                <span className="text-xs text-gray-700 dark:text-gray-300">{t.flipVertical}</span>
               </label>
             </div>
           </div>
 
           {/* 旋转 */}
           <div>
-            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">旋转角度</label>
+            <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">{t.rotationAngle}</label>
             <div className="grid grid-cols-4 gap-1">
               {[0, 90, 180, 270].map(angle => (
                 <button
@@ -216,7 +218,7 @@ export default function ProcessingControls({
           {/* 文件大小限制 */}
           <div>
             <label className="block text-xs text-gray-600 dark:text-gray-400 mb-1">
-              大小限制(KB)
+              {t.fileSizeLimit}
               <span className="text-green-500 ml-1">✓</span>
             </label>
             <input
@@ -224,10 +226,10 @@ export default function ProcessingControls({
               value={options.maxFileSize || ''}
               onChange={(e) => updateOption('maxFileSize', parseInt(e.target.value) || 0)}
               className="w-full p-1 text-xs border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-              placeholder="无限制"
+              placeholder={t.noLimit}
             />
             <p className="text-xs text-green-600 dark:text-green-400 mt-1">
-              💫 自动优化，支持所有格式的大小控制
+              {t.autoOptimize}
             </p>
           </div>
         </div>

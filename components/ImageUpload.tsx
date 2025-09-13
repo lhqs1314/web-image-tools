@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useState } from 'react'
+import { useLanguage } from '@/contexts/LanguageContext'
 import { ImageData } from '@/types/image'
 
 interface ImageUploadProps {
@@ -8,6 +9,7 @@ interface ImageUploadProps {
 }
 
 export default function ImageUpload({ onImageUpload }: ImageUploadProps) {
+  const { t } = useLanguage()
   const [isDragging, setIsDragging] = useState(false)
 
   const handleFileUpload = useCallback(async (file: File) => {
@@ -91,10 +93,10 @@ export default function ImageUpload({ onImageUpload }: ImageUploadProps) {
           
           <div>
             <p className="text-lg font-medium text-gray-700 dark:text-gray-300">
-              Drag & drop your image here
+              {t.dragDropText}
             </p>
             <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-              or click to browse files
+              {t.browseText}
             </p>
           </div>
           
@@ -105,7 +107,7 @@ export default function ImageUpload({ onImageUpload }: ImageUploadProps) {
             <span className="px-2 py-1 bg-gradient-to-r from-orange-100 to-orange-200 dark:from-orange-900/30 dark:to-orange-800/30 text-orange-800 dark:text-orange-200 rounded-full font-medium">AVIF</span>
             <span className="px-2 py-1 bg-gradient-to-r from-pink-100 to-pink-200 dark:from-pink-900/30 dark:to-pink-800/30 text-pink-800 dark:text-pink-200 rounded-full font-medium">GIF</span>
             <span className="px-2 py-1 bg-gradient-to-r from-indigo-100 to-indigo-200 dark:from-indigo-900/30 dark:to-indigo-800/30 text-indigo-800 dark:text-indigo-200 rounded-full font-medium">BMP</span>
-            <span className="px-2 py-1 text-gray-400">+更多</span>
+            <span className="px-2 py-1 text-gray-400">+More</span>
           </div>
         </div>
       </div>

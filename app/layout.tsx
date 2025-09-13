@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,14 +15,14 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "SnapFlow - 专业在线图片处理工具 | 免费图片压缩、格式转换、滤镜美化",
+    default: "SnapFlow - Professional Image Processing Tool | Free Image Compression, Format Conversion & Filters",
     template: "%s | SnapFlow"
   },
-  description: "SnapFlow是一款免费的在线图片处理工具，支持图片压缩、格式转换、尺寸调整、滤镜美化等功能。支持JPEG、PNG、WebP、SVG等多种格式，本地处理保护隐私，一键搞定所有图片需求。",
+  description: "SnapFlow is a free online image processing tool that supports image compression, format conversion, resizing, and filter effects. Supports JPEG, PNG, WebP, SVG and more formats with local processing to protect privacy. One-click solution for all your image needs.",
   keywords: [
-    "图片处理", "图片压缩", "格式转换", "在线工具", "图片优化", "WebP转换", 
-    "PNG压缩", "JPEG优化", "SVG处理", "图片滤镜", "免费工具", "本地处理",
-    "image processing", "image compression", "format conversion", "online tool"
+    "image processing", "image compression", "format conversion", "online tool", "image optimization", "WebP converter", 
+    "PNG compression", "JPEG optimization", "SVG processing", "image filters", "free tool", "local processing",
+    "图片处理", "图片压缩", "格式转换", "在线工具"
   ],
   authors: [{ name: "SnapFlow Team" }],
   creator: "SnapFlow",
@@ -44,8 +45,8 @@ export const metadata: Metadata = {
     locale: 'zh_CN',
     url: 'https://tool.image.lhqs.ink',
     siteName: 'SnapFlow',
-    title: 'SnapFlow - 专业在线图片处理工具',
-    description: '免费的在线图片处理工具，支持图片压缩、格式转换、滤镜美化等功能。本地处理，保护隐私，支持多种图片格式。',
+    title: 'SnapFlow - Professional Image Processing Tool',
+    description: 'Free online image processing tool that supports image compression, format conversion, and filter effects. Local processing protects privacy, supports multiple image formats.',
     images: [
       {
         url: '/og-image.png',
@@ -57,8 +58,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'SnapFlow - 专业在线图片处理工具',
-    description: '免费的在线图片处理工具，支持图片压缩、格式转换、滤镜美化等功能。本地处理，保护隐私。',
+    title: 'SnapFlow - Professional Image Processing Tool',
+    description: 'Free online image processing tool that supports image compression, format conversion, and filter effects. Local processing protects privacy.',
     images: ['/twitter-image.png'],
     creator: '@snapflow_app',
   },
@@ -84,11 +85,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="zh-CN">
+    <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <LanguageProvider>
+          {children}
+        </LanguageProvider>
       </body>
     </html>
   );

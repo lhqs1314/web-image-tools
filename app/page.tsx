@@ -2,9 +2,13 @@
 
 import ImageProcessor from '@/components/ImageProcessor'
 import ClientOnly from '@/components/ClientOnly'
+import LanguageSwitcher from '@/components/LanguageSwitcher'
+import { useLanguage } from '@/contexts/LanguageContext'
 import Script from 'next/script'
 
 export default function Home() {
+  const { t } = useLanguage()
+  
   return (
     <div className="h-screen relative overflow-hidden flex flex-col">
       {/* 特别的动态背景 */}
@@ -33,33 +37,35 @@ export default function Home() {
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <div className="flex items-center space-x-3">
             <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-violet-700 via-purple-600 to-cyan-600 dark:from-violet-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent">
-              SnapFlow
+              {t.brand}
             </h1>
             <span className="text-lg">✨</span>
           </div>
           
-          {/* 亮点标签 */}
+          {/* 亮点标签和语言切换 */}
           <div className="hidden md:flex items-center space-x-3">
+            <LanguageSwitcher />
             <div className="flex items-center space-x-2 px-3 py-1.5 bg-gradient-to-r from-green-100 to-emerald-100 dark:from-green-900/30 dark:to-emerald-900/30 rounded-full border border-green-200 dark:border-green-700">
               <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-              <span className="text-xs font-medium text-green-700 dark:text-green-300">支持主流图片格式</span>
+              <span className="text-xs font-medium text-green-700 dark:text-green-300">{t.features.allFormats}</span>
             </div>
             <div className="flex items-center space-x-2 px-3 py-1.5 bg-gradient-to-r from-blue-100 to-cyan-100 dark:from-blue-900/30 dark:to-cyan-900/30 rounded-full border border-blue-200 dark:border-blue-700">
               <span className="text-xs">🛡️</span>
-              <span className="text-xs font-medium text-blue-700 dark:text-blue-300">本地处理</span>
+              <span className="text-xs font-medium text-blue-700 dark:text-blue-300">{t.features.localProcessing}</span>
             </div>
             <div className="flex items-center space-x-2 px-3 py-1.5 bg-gradient-to-r from-violet-100 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30 rounded-full border border-violet-200 dark:border-violet-700">
               <span className="text-xs">⚡</span>
-              <span className="text-xs font-medium text-violet-700 dark:text-violet-300">一键搞定</span>
+              <span className="text-xs font-medium text-violet-700 dark:text-violet-300">{t.features.oneClick}</span>
             </div>
           </div>
           
-          {/* 移动端简化显示 */}
-          <div className="md:hidden text-right">
-            <div className="text-xs text-gray-600 dark:text-gray-400 font-medium">专业图片处理</div>
-            <div className="flex items-center justify-end mt-1 space-x-1">
+          {/* 移动端显示 */}
+          <div className="md:hidden flex flex-col items-end space-y-2">
+            <LanguageSwitcher />
+            <div className="text-xs text-gray-600 dark:text-gray-400 font-medium">{t.tagline}</div>
+            <div className="flex items-center justify-end space-x-1">
               <span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
-              <span className="text-xs text-green-600 dark:text-green-400">本地安全</span>
+              <span className="text-xs text-green-600 dark:text-green-400">{t.features.localProcessing}</span>
             </div>
           </div>
         </div>

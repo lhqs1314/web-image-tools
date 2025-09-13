@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { useLanguage } from '@/contexts/LanguageContext'
 
 interface AdvancedFeaturesProps {
   onFilterApply: (filter: string) => void
@@ -8,21 +9,22 @@ interface AdvancedFeaturesProps {
 }
 
 export default function AdvancedFeatures({ onFilterApply, onBatchMode }: AdvancedFeaturesProps) {
+  const { t } = useLanguage()
   const [activeFilter, setActiveFilter] = useState('')
 
   const filters = [
-    { id: 'none', name: '原图', icon: '🔄' },
-    { id: 'grayscale', name: '黑白', icon: '⚫' },
-    { id: 'sepia', name: '怀旧', icon: '🟫' },
-    { id: 'vintage', name: '复古', icon: '📸' },
-    { id: 'bright', name: '增亮', icon: '☀️' },
-    { id: 'dark', name: '变暗', icon: '🌙' },
-    { id: 'warm', name: '暖色', icon: '🔥' },
-    { id: 'cool', name: '冷色', icon: '❄️' },
-    { id: 'invert', name: '反色', icon: '🔄' },
-    { id: 'blur', name: '模糊', icon: '🌫️' },
-    { id: 'sharpen', name: '锐化', icon: '🔪' },
-    { id: 'contrast', name: '对比', icon: '📊' }
+    { id: 'none', name: t.filterTypes.none, icon: '🔄' },
+    { id: 'grayscale', name: t.filterTypes.grayscale, icon: '⚫' },
+    { id: 'sepia', name: t.filterTypes.sepia, icon: '🟫' },
+    { id: 'vintage', name: t.filterTypes.vintage, icon: '📸' },
+    { id: 'bright', name: t.filterTypes.bright, icon: '☀️' },
+    { id: 'dark', name: t.filterTypes.dark, icon: '🌙' },
+    { id: 'warm', name: t.filterTypes.warm, icon: '🔥' },
+    { id: 'cool', name: t.filterTypes.cool, icon: '❄️' },
+    { id: 'invert', name: t.filterTypes.invert, icon: '🔄' },
+    { id: 'blur', name: t.filterTypes.blur, icon: '🌫️' },
+    { id: 'sharpen', name: t.filterTypes.sharpen, icon: '🔪' },
+    { id: 'contrast', name: t.filterTypes.contrast, icon: '📊' }
   ]
 
   const handleFilterClick = (filter: string) => {
@@ -35,7 +37,7 @@ export default function AdvancedFeatures({ onFilterApply, onBatchMode }: Advance
       {/* 滤镜选择 */}
       <div>
         <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-          滤镜效果
+          {t.filters}
         </h4>
         <select
           value={activeFilter}
@@ -76,7 +78,7 @@ export default function AdvancedFeatures({ onFilterApply, onBatchMode }: Advance
       {/* 使用提示 */}
       <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-2">
         <p className="text-xs text-blue-700 dark:text-blue-300">
-          💡 选择滤镜后点击"立即处理"查看效果
+          💡 {t.clickProcess}
         </p>
       </div>
     </div>

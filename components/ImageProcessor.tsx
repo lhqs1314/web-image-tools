@@ -5,9 +5,11 @@ import imageCompression from 'browser-image-compression'
 import ImageUpload from './ImageUpload'
 import ProcessingControls from './ProcessingControls'
 import AdvancedFeatures from './AdvancedFeatures'
+import { useLanguage } from '@/contexts/LanguageContext'
 import { ProcessingOptions, ImageData } from '@/types/image'
 
 export default function ImageProcessor() {
+  const { t } = useLanguage()
   const [originalImage, setOriginalImage] = useState<ImageData | null>(null)
   const [processedImage, setProcessedImage] = useState<ImageData | null>(null)
   const [processingOptions, setProcessingOptions] = useState<ProcessingOptions>({
@@ -66,10 +68,10 @@ export default function ImageProcessor() {
             <div className="max-w-2xl w-full">
               <div className="text-center mb-8">
                 <h2 className="text-4xl font-bold text-gray-800 dark:text-gray-200 mb-4">
-                  开始处理图片 🚀
+                  {t.uploadTitle}
                 </h2>
                 <p className="text-xl text-gray-600 dark:text-gray-400">
-                  拖拽上传，即刻处理
+                  {t.uploadSubtitle}
                 </p>
               </div>
               <ImageUpload onImageUpload={handleImageUpload} />
@@ -84,9 +86,9 @@ export default function ImageProcessor() {
                 <div>
                   <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center">
                     <span className="mr-2">🖼️</span>
-                    图片预览
+                    {t.imagePreview}
                   </h3>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">实时对比效果</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{t.realTimeComparison}</p>
                 </div>
                 <button
                   onClick={() => {
@@ -95,7 +97,7 @@ export default function ImageProcessor() {
                   }}
                   className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 px-4 py-2 rounded-lg hover:bg-white dark:hover:bg-gray-600 border border-gray-300 dark:border-gray-600 transition-all"
                 >
-                  🔄 重新选择
+                  {t.reselect}
                 </button>
               </div>
               
@@ -107,7 +109,7 @@ export default function ImageProcessor() {
                       <div className="bg-white/30 dark:bg-white/5 backdrop-blur-lg rounded-2xl p-6 text-center border border-white/40 dark:border-white/10 shadow-lg shadow-white/20">
                         <div className="mb-4">
                           <span className="inline-block px-3 py-1 bg-violet-100 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300 text-sm rounded-full font-medium">
-                            📷 原始图片
+                            {t.originalImage}
                           </span>
                         </div>
                         <img
@@ -118,15 +120,15 @@ export default function ImageProcessor() {
                         />
                         <div className="mt-6 grid grid-cols-3 gap-4 text-sm">
                           <div className="bg-white/40 dark:bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/30 dark:border-white/20">
-                            <p className="text-gray-500 dark:text-gray-400 text-xs">尺寸</p>
+                            <p className="text-gray-500 dark:text-gray-400 text-xs">{t.dimensions}</p>
                             <p className="font-semibold text-gray-800 dark:text-gray-200">{originalImage.width} × {originalImage.height}px</p>
                           </div>
                           <div className="bg-white/40 dark:bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/30 dark:border-white/20">
-                            <p className="text-gray-500 dark:text-gray-400 text-xs">大小</p>
+                            <p className="text-gray-500 dark:text-gray-400 text-xs">{t.fileSize}</p>
                             <p className="font-semibold text-gray-800 dark:text-gray-200">{formatFileSize(originalImage.size)}</p>
                           </div>
                           <div className="bg-white/40 dark:bg-white/10 backdrop-blur-sm rounded-lg p-3 border border-white/30 dark:border-white/20">
-                            <p className="text-gray-500 dark:text-gray-400 text-xs">格式</p>
+                            <p className="text-gray-500 dark:text-gray-400 text-xs">{t.format}</p>
                             <p className="font-semibold text-gray-800 dark:text-gray-200">{originalImage.format.toUpperCase()}</p>
                           </div>
                         </div>
@@ -134,7 +136,7 @@ export default function ImageProcessor() {
                           onClick={() => downloadImage(originalImage, `original.${originalImage.format}`)}
                           className="mt-6 px-6 py-3 bg-gradient-to-r from-violet-500 to-cyan-500 text-white font-medium rounded-xl hover:from-violet-600 hover:to-cyan-600 transition-all duration-200 transform hover:scale-105 shadow-lg"
                         >
-                          💾 下载原图
+                          💾 {t.downloadOriginal}
                         </button>
                       </div>
                     </div>
@@ -147,11 +149,11 @@ export default function ImageProcessor() {
                       <div className="flex-1 border-t border-gray-300 dark:border-gray-600"></div>
                       <div className="px-4 py-2 bg-white dark:bg-gray-800 rounded-full border border-gray-200 dark:border-gray-600 text-sm font-medium">
                         {isProcessing ? (
-                          <span className="text-violet-600 dark:text-violet-400">⏳ 正在处理</span>
+                          <span className="text-violet-600 dark:text-violet-400">{t.processingStatus.processing}</span>
                         ) : processedImage ? (
-                          <span className="text-green-600 dark:text-green-400">✨ 处理完成</span>
+                          <span className="text-green-600 dark:text-green-400">{t.processingStatus.complete}</span>
                         ) : (
-                          <span className="text-gray-500 dark:text-gray-400">⚡ 等待处理</span>
+                          <span className="text-gray-500 dark:text-gray-400">{t.processingStatus.waiting}</span>
                         )}
                       </div>
                       <div className="flex-1 border-t border-gray-300 dark:border-gray-600"></div>
@@ -180,7 +182,7 @@ export default function ImageProcessor() {
                           onClick={() => downloadImage(originalImage, `original.${originalImage.format}`)}
                           className="mt-2 px-3 py-1.5 bg-gray-600 hover:bg-gray-700 text-white text-xs rounded-lg transition-colors"
                         >
-                          下载原图
+                          {t.downloadOriginal}
                         </button>
                       </div>
 
@@ -193,7 +195,7 @@ export default function ImageProcessor() {
                           {isProcessing ? (
                             <div className="text-center">
                               <div className="animate-spin w-12 h-12 mx-auto mb-3 border-3 border-violet-200 border-t-violet-500 rounded-full"></div>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">正在处理...</p>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">{t.processingInProgress}</p>
                             </div>
                           ) : processedImage ? (
                             <img
@@ -220,7 +222,7 @@ export default function ImageProcessor() {
                                   ? 'text-green-600 dark:text-green-400' 
                                   : 'text-orange-600 dark:text-orange-400'
                               }`}>
-                                {originalImage.size > processedImage.size ? '📉 压缩' : '📈 增大'} 
+                                {originalImage.size > processedImage.size ? t.compressed : t.enlarged} 
                                 {Math.abs(((processedImage.size - originalImage.size) / originalImage.size * 100)).toFixed(1)}%
                               </p>
                             </div>
@@ -228,7 +230,7 @@ export default function ImageProcessor() {
                               onClick={() => downloadImage(processedImage, `processed.${processedImage.format}`)}
                               className="mt-2 px-3 py-1.5 bg-gradient-to-r from-green-500 to-blue-500 text-white text-xs font-medium rounded-lg hover:from-green-600 hover:to-blue-600 transition-colors"
                             >
-                              💾 下载处理后
+                              {t.downloadProcessedImage}
                             </button>
                           </>
                         )}
@@ -244,9 +246,9 @@ export default function ImageProcessor() {
               <div className="p-5 border-b border-white/20 dark:border-white/10 bg-gradient-to-r from-white/30 to-white/10 dark:from-white/5 dark:to-transparent backdrop-blur-sm">
                 <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200 flex items-center">
                   <span className="mr-2">⚙️</span>
-                  处理设置
+                  {t.processingSettings}
                 </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">专业图片处理工具</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{t.tagline}</p>
               </div>
               
               <div className="flex-1 overflow-y-auto p-5">
