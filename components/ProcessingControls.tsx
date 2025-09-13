@@ -19,7 +19,7 @@ export default function ProcessingControls({
 }: ProcessingControlsProps) {
   const { t } = useLanguage()
   
-  const updateOption = (key: keyof ProcessingOptions, value: any) => {
+  const updateOption = (key: keyof ProcessingOptions, value: ProcessingOptions[keyof ProcessingOptions]) => {
     onOptionsChange({ ...options, [key]: value })
   }
 
@@ -42,7 +42,7 @@ export default function ProcessingControls({
     { name: t.presets.maxCompress, icon: '🗜️', quality: 40, maxFileSize: 200 }
   ]
 
-  const applyPreset = (preset: any) => {
+  const applyPreset = (preset: { name: string; icon: string; quality: number; maxFileSize: number }) => {
     onOptionsChange({
       ...options,
       quality: preset.quality,

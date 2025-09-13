@@ -208,7 +208,7 @@ export default function ImageProcessor() {
                               <div className="w-16 h-16 mx-auto mb-3 bg-gradient-to-br from-violet-100 to-cyan-100 dark:from-violet-900/30 dark:to-cyan-900/30 rounded-full flex items-center justify-center">
                                 <span className="text-2xl">🚀</span>
                               </div>
-                              <p className="text-sm text-gray-500 dark:text-gray-400">点击右侧"立即处理"</p>
+                              <p className="text-sm text-gray-500 dark:text-gray-400">点击右侧&ldquo;立即处理&rdquo;</p>
                             </div>
                           )}
                         </div>
@@ -322,7 +322,13 @@ async function processImage(original: ImageData, options: ProcessingOptions): Pr
     }
 
     // 第一步：使用专业库进行基础压缩
-    const compressionOptions: any = {
+    const compressionOptions: {
+      maxSizeMB?: number
+      maxWidthOrHeight?: number
+      useWebWorker?: boolean
+      fileType?: string
+      initialQuality?: number
+    } = {
       maxSizeMB: options.maxFileSize > 0 ? options.maxFileSize / 1024 : undefined,
       maxWidthOrHeight: Math.max(targetWidth, targetHeight),
       useWebWorker: false,
@@ -331,9 +337,10 @@ async function processImage(original: ImageData, options: ProcessingOptions): Pr
     }
 
     // 移除undefined值
-    Object.keys(compressionOptions).forEach(key => {
-      if (compressionOptions[key] === undefined) {
-        delete compressionOptions[key]
+    Object.keys(compressionOptions).forEach((key) => {
+      const typedKey = key as keyof typeof compressionOptions
+      if (compressionOptions[typedKey] === undefined) {
+        delete compressionOptions[typedKey]
       }
     })
 
@@ -379,11 +386,16 @@ function getMimeTypeFromFormat(format: string): string {
 
 async function applyTransformsAndFilters(
   file: File,
-  _originalImageData: ImageData,
+  originalImageData: ImageData,
   options: ProcessingOptions,
   targetWidth: number,
   targetHeight: number
 ): Promise<ImageData> {
+  // 特殊处理SVG格式
+  if (options.format === 'svg') {
+    return handleSVGProcessing(file, originalImageData, options, targetWidth, targetHeight)
+  }
+
   return new Promise((resolve, reject) => {
     const canvas = document.createElement('canvas')
     const ctx = canvas.getContext('2d')!
@@ -455,6 +467,192 @@ async function applyTransformsAndFilters(
     // 从压缩后的文件创建URL
     const url = URL.createObjectURL(file)
     img.src = url
+  })
+}
+
+async function handleSVGProcessing(
+  file: File,
+  originalImageData: ImageData,
+  options: ProcessingOptions,
+  targetWidth: number,
+  targetHeight: number
+): Promise<ImageData> {
+  try {
+    // 如果原图本身就是SVG，尝试保持矢量特性
+    if (file.type === 'image/svg+xml' || originalImageData.format === 'svg') {
+      return await processSVGDirectly(file, options, targetWidth, targetHeight)
+    } else {
+      // 如果原图不是SVG但用户选择输出SVG格式，将栅格图像嵌入SVG
+      return await convertToSVGWrapper(originalImageData, options, targetWidth, targetHeight)
+    }
+  } catch (error) {
+    console.error('SVG processing failed:', error)
+    throw error
+  }
+}
+
+async function processSVGDirectly(
+  file: File,
+  options: ProcessingOptions,
+  targetWidth: number,
+  targetHeight: number
+): Promise<ImageData> {
+  const svgText = await file.text()
+  const parser = new DOMParser()
+  const svgDoc = parser.parseFromString(svgText, 'image/svg+xml')
+  const svgElement = svgDoc.querySelector('svg')
+  
+  if (!svgElement) {
+    throw new Error('Invalid SVG format')
+  }
+
+  // 设置新的尺寸
+  svgElement.setAttribute('width', targetWidth.toString())
+  svgElement.setAttribute('height', targetHeight.toString())
+  
+  // 应用变换
+  let transformString = ''
+  
+  if (options.rotation) {
+    const centerX = targetWidth / 2
+    const centerY = targetHeight / 2
+    transformString += ` rotate(${options.rotation} ${centerX} ${centerY})`
+  }
+  
+  if (options.flipHorizontal) {
+    transformString += ` scale(-1 1) translate(-${targetWidth} 0)`
+  }
+  
+  if (options.flipVertical) {
+    transformString += ` scale(1 -1) translate(0 -${targetHeight})`
+  }
+  
+  if (transformString) {
+    const existingTransform = svgElement.getAttribute('transform') || ''
+    svgElement.setAttribute('transform', existingTransform + transformString)
+  }
+
+  // 应用滤镜（SVG滤镜）
+  if (options.filter && options.filter !== 'none') {
+    applySVGFilter(svgElement, options.filter)
+  }
+
+  const serializer = new XMLSerializer()
+  const modifiedSVG = serializer.serializeToString(svgElement)
+  const dataUrl = `data:image/svg+xml;base64,${btoa(modifiedSVG)}`
+
+  return {
+    dataUrl,
+    width: targetWidth,
+    height: targetHeight,
+    size: new Blob([modifiedSVG]).size,
+    format: 'svg'
+  }
+}
+
+async function convertToSVGWrapper(
+  originalImageData: ImageData,
+  options: ProcessingOptions,
+  targetWidth: number,
+  targetHeight: number
+): Promise<ImageData> {
+  // 构建transform属性
+  let transformString = ''
+  
+  if (options.rotation) {
+    const centerX = targetWidth / 2
+    const centerY = targetHeight / 2
+    transformString += `rotate(${options.rotation} ${centerX} ${centerY})`
+  }
+  
+  if (options.flipHorizontal || options.flipVertical) {
+    const scaleX = options.flipHorizontal ? -1 : 1
+    const scaleY = options.flipVertical ? -1 : 1
+    const translateX = options.flipHorizontal ? -targetWidth : 0
+    const translateY = options.flipVertical ? -targetHeight : 0
+    
+    if (transformString) transformString += ' '
+    transformString += `scale(${scaleX} ${scaleY}) translate(${translateX} ${translateY})`
+  }
+
+  // 创建一个包含栅格图像的SVG包装器
+  const svgContent = `
+    <svg xmlns="http://www.w3.org/2000/svg" width="${targetWidth}" height="${targetHeight}" viewBox="0 0 ${targetWidth} ${targetHeight}">
+      <image href="${originalImageData.dataUrl}" 
+             x="0" y="0" 
+             width="${targetWidth}" 
+             height="${targetHeight}"
+             ${transformString ? `transform="${transformString}"` : ''} />
+    </svg>
+  `.trim()
+
+  const dataUrl = `data:image/svg+xml;base64,${btoa(svgContent)}`
+
+  return {
+    dataUrl,
+    width: targetWidth,
+    height: targetHeight,
+    size: new Blob([svgContent]).size,
+    format: 'svg'
+  }
+}
+
+function applySVGFilter(svgElement: SVGElement, filter: string) {
+  // 创建SVG滤镜定义
+  let defsElement = svgElement.querySelector('defs')
+  if (!defsElement) {
+    defsElement = document.createElementNS('http://www.w3.org/2000/svg', 'defs')
+    svgElement.insertBefore(defsElement, svgElement.firstChild)
+  }
+
+  const filterId = `filter-${filter}-${Date.now()}`
+  const filterElement = document.createElementNS('http://www.w3.org/2000/svg', 'filter')
+  filterElement.setAttribute('id', filterId)
+
+  switch (filter) {
+    case 'grayscale':
+      filterElement.innerHTML = `
+        <feColorMatrix type="saturate" values="0"/>
+      `
+      break
+    case 'sepia':
+      filterElement.innerHTML = `
+        <feColorMatrix type="matrix" values="0.393 0.769 0.189 0 0  0.349 0.686 0.168 0 0  0.272 0.534 0.131 0 0  0 0 0 1 0"/>
+      `
+      break
+    case 'invert':
+      filterElement.innerHTML = `
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues="1 0"/>
+          <feFuncG type="table" tableValues="1 0"/>
+          <feFuncB type="table" tableValues="1 0"/>
+        </feComponentTransfer>
+      `
+      break
+    case 'blur':
+      filterElement.innerHTML = `
+        <feGaussianBlur stdDeviation="2"/>
+      `
+      break
+    case 'bright':
+      filterElement.innerHTML = `
+        <feComponentTransfer>
+          <feFuncR type="linear" slope="1" intercept="0.1"/>
+          <feFuncG type="linear" slope="1" intercept="0.1"/>
+          <feFuncB type="linear" slope="1" intercept="0.1"/>
+        </feComponentTransfer>
+      `
+      break
+    default:
+      return // 不支持的滤镜
+  }
+
+  defsElement.appendChild(filterElement)
+  
+  // 应用滤镜到所有子元素
+  const allElements = svgElement.querySelectorAll('*')
+  allElements.forEach(element => {
+    element.setAttribute('filter', `url(#${filterId})`)
   })
 }
 
