@@ -26,14 +26,41 @@ export default function Home() {
         <div className="absolute top-1/3 right-0 w-80 h-80 bg-gradient-radial from-violet-100/6 via-violet-50/3 to-transparent dark:from-violet-900/4 dark:via-violet-950/2 dark:to-transparent blur-3xl"></div>
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-gradient-radial from-cyan-100/5 via-cyan-50/2 to-transparent dark:from-cyan-900/3 dark:via-cyan-950/1 dark:to-transparent blur-3xl"></div>
       </div>
-      {/* 固定高度的标题栏 */}
-      <header className="relative z-10 flex-shrink-0 text-center py-6 px-4 backdrop-blur-sm border-b border-white/30 dark:border-white/10">
-        <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-violet-700 via-purple-600 to-cyan-600 dark:from-violet-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent drop-shadow-sm">
-          PixelCraft ✨
-        </h1>
-        <p className="text-gray-700 dark:text-gray-300 text-sm mt-2 font-medium">
-          专业图片处理，一屏搞定
-        </p>
+      {/* 精简高效的标题栏 */}
+      <header className="relative z-10 flex-shrink-0 px-4 py-3 backdrop-blur-sm border-b border-white/30 dark:border-white/10">
+        <div className="flex items-center justify-between max-w-7xl mx-auto">
+          <div className="flex items-center space-x-3">
+            <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-violet-700 via-purple-600 to-cyan-600 dark:from-violet-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent">
+              PixelCraft
+            </h1>
+            <span className="text-lg">✨</span>
+          </div>
+          
+          {/* 亮点标签 */}
+          <div className="hidden md:flex items-center space-x-3">
+            <div className="flex items-center space-x-2 px-3 py-1.5 bg-gradient-to-r from-green-100 to-emerald-100 dark:from-green-900/30 dark:to-emerald-900/30 rounded-full border border-green-200 dark:border-green-700">
+              <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+              <span className="text-xs font-medium text-green-700 dark:text-green-300">支持主流图片格式</span>
+            </div>
+            <div className="flex items-center space-x-2 px-3 py-1.5 bg-gradient-to-r from-blue-100 to-cyan-100 dark:from-blue-900/30 dark:to-cyan-900/30 rounded-full border border-blue-200 dark:border-blue-700">
+              <span className="text-xs">🛡️</span>
+              <span className="text-xs font-medium text-blue-700 dark:text-blue-300">本地处理</span>
+            </div>
+            <div className="flex items-center space-x-2 px-3 py-1.5 bg-gradient-to-r from-violet-100 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30 rounded-full border border-violet-200 dark:border-violet-700">
+              <span className="text-xs">⚡</span>
+              <span className="text-xs font-medium text-violet-700 dark:text-violet-300">一键搞定</span>
+            </div>
+          </div>
+          
+          {/* 移动端简化显示 */}
+          <div className="md:hidden text-right">
+            <div className="text-xs text-gray-600 dark:text-gray-400 font-medium">专业图片处理</div>
+            <div className="flex items-center justify-end mt-1 space-x-1">
+              <span className="w-1.5 h-1.5 bg-green-500 rounded-full"></span>
+              <span className="text-xs text-green-600 dark:text-green-400">本地安全</span>
+            </div>
+          </div>
+        </div>
       </header>
       
       {/* 主要内容区域 */}
