@@ -1,6 +1,7 @@
 'use client'
 
 import ImageProcessor from '@/components/ImageProcessor'
+import ClientOnly from '@/components/ClientOnly'
 
 export default function Home() {
   return (
@@ -11,12 +12,12 @@ export default function Home() {
         <div className="absolute inset-0 bg-gradient-to-br from-purple-50 via-pink-50 via-blue-50 to-cyan-50 dark:from-gray-950 dark:via-purple-950 dark:to-blue-950"></div>
         
         {/* 浮动的几何形状 - 更加细腻的动画 */}
-        <div className="absolute top-16 left-12 w-32 h-32 bg-gradient-to-br from-violet-200/25 to-purple-300/25 dark:from-violet-800/15 dark:to-purple-900/15 rounded-full blur-xl animate-gentle-float"></div>
-        <div className="absolute top-1/4 right-20 w-48 h-48 bg-gradient-to-br from-cyan-200/20 to-blue-300/20 dark:from-cyan-800/12 dark:to-blue-900/12 rounded-full blur-2xl animate-slow-drift"></div>
-        <div className="absolute bottom-24 left-1/4 w-40 h-40 bg-gradient-to-br from-pink-200/18 to-rose-300/18 dark:from-pink-800/8 dark:to-rose-900/8 rounded-full blur-xl animate-subtle-pulse"></div>
-        <div className="absolute bottom-36 right-1/3 w-28 h-28 bg-gradient-to-br from-emerald-200/22 to-teal-300/22 dark:from-emerald-800/12 dark:to-teal-900/12 rounded-full blur-lg animate-gentle-float" style={{animationDelay: '3s'}}></div>
-        <div className="absolute top-1/2 left-1/6 w-20 h-20 bg-gradient-to-br from-amber-200/20 to-orange-300/20 dark:from-amber-800/10 dark:to-orange-900/10 rounded-full blur-md animate-slow-drift" style={{animationDelay: '8s'}}></div>
-        <div className="absolute top-3/4 right-1/4 w-36 h-36 bg-gradient-to-br from-indigo-200/16 to-purple-300/16 dark:from-indigo-800/8 dark:to-purple-900/8 rounded-full blur-xl animate-subtle-pulse" style={{animationDelay: '5s'}}></div>
+        <div className="absolute top-16 left-12 w-32 h-32 bg-gradient-to-br from-violet-200/25 to-purple-300/25 dark:from-violet-800/15 dark:to-purple-900/15 rounded-full blur-xl animate-gentle-float" style={{ animationDelay: '0s' }}></div>
+        <div className="absolute top-1/4 right-20 w-48 h-48 bg-gradient-to-br from-cyan-200/20 to-blue-300/20 dark:from-cyan-800/12 dark:to-blue-900/12 rounded-full blur-2xl animate-slow-drift" style={{ animationDelay: '0s' }}></div>
+        <div className="absolute bottom-24 left-1/4 w-40 h-40 bg-gradient-to-br from-pink-200/18 to-rose-300/18 dark:from-pink-800/8 dark:to-rose-900/8 rounded-full blur-xl animate-subtle-pulse" style={{ animationDelay: '0s' }}></div>
+        <div className="absolute bottom-36 right-1/3 w-28 h-28 bg-gradient-to-br from-emerald-200/22 to-teal-300/22 dark:from-emerald-800/12 dark:to-teal-900/12 rounded-full blur-lg animate-gentle-float" style={{ animationDelay: '3s' }}></div>
+        <div className="absolute top-1/2 left-1/6 w-20 h-20 bg-gradient-to-br from-amber-200/20 to-orange-300/20 dark:from-amber-800/10 dark:to-orange-900/10 rounded-full blur-md animate-slow-drift" style={{ animationDelay: '8s' }}></div>
+        <div className="absolute top-3/4 right-1/4 w-36 h-36 bg-gradient-to-br from-indigo-200/16 to-purple-300/16 dark:from-indigo-800/8 dark:to-purple-900/8 rounded-full blur-xl animate-subtle-pulse" style={{ animationDelay: '5s' }}></div>
         
         {/* 细微的纹理层 */}
         <div className="absolute inset-0 opacity-[0.03] bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGRlZnM+CjxwYXR0ZXJuIGlkPSJncmlkIiB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHBhdHRlcm5Vbml0cz0idXNlclNwYWNlT25Vc2UiPgo8cGF0aCBkPSJNIDYwIDAgTCAwIDAgMCA2MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjEiLz4KPC9wYXR0ZXJuPgo8L2RlZnM+CjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbGw9InVybCgjZ3JpZCkiLz4KPC9zdmc+')] dark:opacity-[0.02]"></div>
@@ -31,7 +32,7 @@ export default function Home() {
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <div className="flex items-center space-x-3">
             <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-violet-700 via-purple-600 to-cyan-600 dark:from-violet-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent">
-              PixelCraft
+              SnapFlow
             </h1>
             <span className="text-lg">✨</span>
           </div>
@@ -65,7 +66,9 @@ export default function Home() {
       
       {/* 主要内容区域 */}
       <div className="relative z-10 flex-1 overflow-hidden">
-        <ImageProcessor />
+        <ClientOnly>
+          <ImageProcessor />
+        </ClientOnly>
       </div>
     </div>
   );

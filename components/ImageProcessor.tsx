@@ -369,7 +369,8 @@ function getMimeTypeFromFormat(format: string): string {
     'bmp': 'image/bmp',
     'gif': 'image/gif',
     'tiff': 'image/tiff',
-    'ico': 'image/x-icon'
+    'ico': 'image/x-icon',
+    'svg': 'image/svg+xml'
   }
   return mimeTypes[format] || 'image/jpeg'
 }

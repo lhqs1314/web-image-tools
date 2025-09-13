@@ -8,7 +8,7 @@ export interface ImageData {
 
 export interface ProcessingOptions {
   quality: number
-  format: 'jpeg' | 'png' | 'webp' | 'avif' | 'bmp' | 'ico' | 'tiff' | 'gif'
+  format: 'jpeg' | 'png' | 'webp' | 'avif' | 'bmp' | 'ico' | 'tiff' | 'gif' | 'svg'
   width: number
   height: number
   maintainAspectRatio: boolean

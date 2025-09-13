@@ -26,6 +26,7 @@ export default function ProcessingControls({
     { value: 'png', label: 'PNG', desc: '无损压缩，支持透明' },
     { value: 'webp', label: 'WebP', desc: '现代格式，最佳压缩' },
     { value: 'avif', label: 'AVIF', desc: '新标准，极高压缩' },
+    { value: 'svg', label: 'SVG', desc: '矢量格式，无限缩放' },
     { value: 'bmp', label: 'BMP', desc: '位图格式，无压缩' },
     { value: 'ico', label: 'ICO', desc: '图标格式，多尺寸' },
     { value: 'tiff', label: 'TIFF', desc: '专业格式，高质量' },

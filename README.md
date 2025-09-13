@@ -1,8 +1,8 @@
-# PixelCraft ✨
+# SnapFlow ✨
 
 一个现代化的在线图片处理工具，基于 Next.js 和 Canvas API 构建，提供专业的图片处理功能。
 
-![PixelCraft Preview](https://img.shields.io/badge/PixelCraft-图片处理工具-violet?style=for-the-badge&logo=image)
+![SnapFlow Preview](https://img.shields.io/badge/SnapFlow-图片处理工具-violet?style=for-the-badge&logo=image)
 
 ## 🌟 核心特性
 
