@@ -16,7 +16,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    // Check localStorage for saved preference
+    // Check localStorage for saved preference first
     const savedLocale = localStorage.getItem('snapflow-locale') as Locale
     if (savedLocale && ['en', 'zh'].includes(savedLocale)) {
       setLocale(savedLocale)
@@ -25,8 +25,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       const browserLang = navigator.language.toLowerCase()
       if (browserLang.startsWith('zh')) {
         setLocale('zh')
+        // Save the detected preference to prevent hydration mismatch
+        localStorage.setItem('snapflow-locale', 'zh')
       } else {
         setLocale('en')
+        localStorage.setItem('snapflow-locale', 'en')
       }
     }
     setMounted(true)
@@ -37,15 +40,16 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('snapflow-locale', newLocale)
   }
 
+  // Always use the current locale state for translations
   const t = getTranslation(locale)
 
+  // During SSR and before hydration, use default locale consistently
   if (!mounted) {
-    // Return default English during SSR
     return (
       <LanguageContext.Provider value={{
-        locale: 'en',
+        locale: defaultLocale,
         setLocale: changeLocale,
-        t: getTranslation('en')
+        t: getTranslation(defaultLocale)
       }}>
         {children}
       </LanguageContext.Provider>

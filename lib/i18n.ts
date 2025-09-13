@@ -30,8 +30,6 @@ export const translations = {
     waitingProcess: '⚡ Waiting',
     downloadOriginal: 'Download Original',
     downloadProcessed: 'Download Processed',
-    compressed: 'compressed',
-    enlarged: 'enlarged',
     clickProcess: '👆 Click "Process Now" to see results',
     
     // Processing Controls
@@ -96,12 +94,8 @@ export const translations = {
     size: 'Size',
     dimensions: 'Dimensions',
     fileSize: 'File Size',
-    format: 'Format',
-    download: 'Download',
-    downloadOriginal: 'Download Original',
     
     // Additional processing text
-    processingSettings: 'Processing Settings',
     selectFilter: 'Select a filter and click "Process Now" to see results',
     originalImage: '📷 Original Image',
     downloading: 'Download Original',
@@ -111,7 +105,6 @@ export const translations = {
       waiting: '⚡ Waiting'
     },
     downloadProcessedImage: 'Download Processed',
-    originalImage: 'Original Image',
     compressed: 'Compressed',
     enlarged: 'Enlarged'
   },
@@ -143,8 +136,6 @@ export const translations = {
     waitingProcess: '等待处理',
     downloadOriginal: '下载原图',
     downloadProcessed: '下载处理后',
-    compressed: '压缩了',
-    enlarged: '增大了',
     clickProcess: '点击右侧"立即处理"查看效果',
     
     // Processing Controls
@@ -208,13 +199,9 @@ export const translations = {
     // File info
     size: '大小', 
     dimensions: '尺寸',
-    fileSize: '大小',
-    format: '格式',
-    download: '下载',
-    downloadOriginal: '下载原图',
+    fileSize: '文件大小',
     
     // Additional processing text
-    processingSettings: '处理设置',
     selectFilter: '选择滤镜后点击"立即处理"查看效果',
     originalImage: '📷 原始图片',
     downloading: '下载原图',
@@ -224,7 +211,6 @@ export const translations = {
       waiting: '⚡ 等待处理'
     },
     downloadProcessedImage: '💾 下载处理后',
-    originalImage: '📷 原始图片',
     compressed: '📉 压缩了',
     enlarged: '📈 增大了'
   }

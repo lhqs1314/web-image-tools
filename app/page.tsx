@@ -5,6 +5,7 @@ import ClientOnly from '@/components/ClientOnly'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { useLanguage } from '@/contexts/LanguageContext'
 import Script from 'next/script'
+import Image from 'next/image'
 
 export default function Home() {
   const { t } = useLanguage()
@@ -36,6 +37,13 @@ export default function Home() {
       <header className="relative z-10 flex-shrink-0 px-4 py-3 bg-white/10 dark:bg-white/5 backdrop-blur-xl border-b border-white/20 dark:border-white/10">
         <div className="flex items-center justify-between max-w-7xl mx-auto">
           <div className="flex items-center space-x-3">
+            <Image 
+              src="/logo.png" 
+              alt="SnapFlow Logo" 
+              width={40}
+              height={40}
+              className="w-8 h-8 md:w-10 md:h-10"
+            />
             <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-violet-700 via-purple-600 to-cyan-600 dark:from-violet-400 dark:via-purple-400 dark:to-cyan-400 bg-clip-text text-transparent">
               {t.brand}
             </h1>
